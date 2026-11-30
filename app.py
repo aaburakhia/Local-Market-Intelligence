@@ -12,7 +12,6 @@ import plotly.graph_objects as go
 from datetime import datetime
 import time
 
-# --- App Configuration & Enhanced CSS ---
 st.set_page_config(page_title="Market Intelligence Pro", layout="wide", page_icon="🎯")
 
 st.markdown("""
@@ -94,12 +93,10 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# --- Enhanced Data Loading ---
-@st.cache_data(ttl=3600)  # Cache for 1 hour
+@st.cache_data(ttl=3600)
 def get_country_list():
     return sorted([country.name for country in pycountry.countries])
 
-# --- Professional Header Component ---
 def render_header():
     st.markdown("""
     <div class="main-header">
@@ -109,7 +106,6 @@ def render_header():
     </div>
     """, unsafe_allow_html=True)
 
-# --- Data Power Messages ---
 def show_data_power_messages(current_step, total_steps=3):
     messages = [
         "🔥 Data is your competitive superpower - Collecting market intelligence...",
@@ -127,16 +123,13 @@ def show_data_power_messages(current_step, total_steps=3):
         </div>
         """, unsafe_allow_html=True)
 
-# --- Enhanced KPI Dashboard ---
 def render_kpi_dashboard(kpis, df):
     st.markdown("### 📊 Market Overview Dashboard")
     
-    # Calculate additional metrics
     high_rated = len(df[df['Stars'] >= 4.0]) if len(df) > 0 else 0
     low_review = len(df[df['Reviews Count'] < 10]) if len(df) > 0 else 0
     opportunity_score = min(10, max(1, (low_review / len(df) * 10) if len(df) > 0 else 5))
     
-    # Enhanced metrics with better formatting
     col1, col2, col3, col4 = st.columns(4)
     
     with col1:
@@ -178,12 +171,10 @@ def render_kpi_dashboard(kpis, df):
         </div>
         """, unsafe_allow_html=True)
 
-    # Enhanced visualizations
     st.markdown("### 📈 Market Analytics")
     col1, col2 = st.columns(2)
     
     with col1:
-        # Rating distribution with better styling
         if len(df) > 0:
             rating_counts = df['Stars'].round().value_counts().sort_index()
             fig = px.bar(
@@ -205,9 +196,7 @@ def render_kpi_dashboard(kpis, df):
             st.plotly_chart(fig, use_container_width=True)
     
     with col2:
-        # Review volume analysis
         if len(df) > 0:
-            # Create review volume categories
             df['Review_Category'] = pd.cut(
                 df['Reviews Count'], 
                 bins=[0, 10, 50, 200, float('inf')], 
@@ -230,16 +219,13 @@ def render_kpi_dashboard(kpis, df):
             )
             st.plotly_chart(fig, use_container_width=True)
 
-# --- Geographic AI Analysis ---
 def generate_geographic_analysis(df, business_type, city, country):
     try:
-        # Analyze geographic distribution
         north_businesses = len(df[df['Latitude'] > df['Latitude'].median()])
         south_businesses = len(df[df['Latitude'] <= df['Latitude'].median()])
         east_businesses = len(df[df['Longitude'] > df['Longitude'].median()])
         west_businesses = len(df[df['Longitude'] <= df['Longitude'].median()])
         
-        # Find concentration areas
         high_rated_north = len(df[(df['Latitude'] > df['Latitude'].median()) & (df['Stars'] >= 4.0)])
         high_rated_south = len(df[(df['Latitude'] <= df['Latitude'].median()) & (df['Stars'] >= 4.0)])
         
@@ -285,16 +271,13 @@ Keep it concise and map-focused. No general market analysis.
 **Opportunities:** Areas with fewer competitors may present expansion opportunities.
 """
 
-# --- Enhanced Map with Clean Tooltips ---
 def create_enhanced_map(df):
     if len(df) == 0:
         return None
     
-    # Calculate center point
     center_lat = df['Latitude'].mean()
     center_lng = df['Longitude'].mean()
     
-    # Create map with better styling
     m = folium.Map(
         location=[center_lat, center_lng], 
         zoom_start=12, 
@@ -302,13 +285,12 @@ def create_enhanced_map(df):
         control_scale=True
     )
     
-    # Color and size mapping functions
     def get_color(rating):
-        if rating >= 4.5: return '#27ae60'  # Dark green
-        elif rating >= 4.0: return '#2ecc71'  # Green
-        elif rating >= 3.5: return '#f1c40f'  # Yellow
-        elif rating >= 3.0: return '#e67e22'  # Orange
-        else: return '#e74c3c'  # Red
+        if rating >= 4.5: return '#27ae60'
+        elif rating >= 4.0: return '#2ecc71'
+        elif rating >= 3.5: return '#f1c40f'
+        elif rating >= 3.0: return '#e67e22'
+        else: return '#e74c3c'
     
     def get_size(reviews):
         if reviews >= 200: return 15
@@ -317,7 +299,6 @@ def create_enhanced_map(df):
         elif reviews >= 20: return 6
         else: return 4
     
-    # Add markers with clean popups
     for idx, row in df.iterrows():
         rating = row['Stars'] if pd.notna(row['Stars']) else 0
         reviews = int(row['Reviews Count']) if pd.notna(row['Reviews Count']) else 0
@@ -348,7 +329,6 @@ def create_enhanced_map(df):
     
     return m
 
-# --- Clean Map Legend ---
 def render_map_legend():
     st.markdown("### 🗺️ Map Legend")
     
@@ -376,12 +356,10 @@ def render_map_legend():
     """
     st.markdown(size_html, unsafe_allow_html=True)
 
-# --- MAIN APPLICATION ---
 countries = get_country_list()
 
 render_header()
 
-# --- Session State Initialization ---
 if 'map_data' not in st.session_state:
     st.session_state.map_data = None
 if 'geographic_analysis' not in st.session_state:
@@ -395,7 +373,6 @@ if 'last_search' not in st.session_state:
 if 'show_detailed_analysis' not in st.session_state:
     st.session_state.show_detailed_analysis = False
 
-# --- Enhanced User Input Form ---
 st.markdown("### 🔍 Market Research Parameters")
 
 with st.form(key='search_form'):
@@ -421,12 +398,10 @@ with st.form(key='search_form'):
         type="primary"
     )
 
-# --- Main Application Logic ---
 if submit_button:
     if not all([business_type, city, country]):
         st.warning("⚠️ Please fill in all required fields: Business Type, Country, and City.")
     else:
-        # Clear previous results
         st.session_state.map_data = None
         st.session_state.geographic_analysis = None
         st.session_state.kpis = None
@@ -436,7 +411,6 @@ if submit_button:
         search_query = f"{business_type} in {city}, {country}"
         st.session_state.last_search = search_query
         
-        # Progress tracking with data power messages
         progress_container = st.container()
         
         try:
@@ -462,7 +436,6 @@ if submit_button:
                 with st.spinner("⚡ Processing competitive intelligence..."):
                     df = pd.DataFrame(items)
                     
-                    # Enhanced data processing
                     df = df[['title', 'address', 'totalScore', 'reviewsCount', 'location']].rename(columns={
                         'title': 'Business Name', 
                         'address': 'Address', 
@@ -470,16 +443,13 @@ if submit_button:
                         'reviewsCount': 'Reviews Count'
                     })
                     
-                    # Better coordinate extraction
                     df['Latitude'] = df['location'].apply(lambda loc: loc.get('lat') if isinstance(loc, dict) else None)
                     df['Longitude'] = df['location'].apply(lambda loc: loc.get('lng') if isinstance(loc, dict) else None)
                     df = df.dropna(subset=['Latitude', 'Longitude'])
                     
-                    # Enhanced data cleaning
                     df['Stars'] = pd.to_numeric(df['Stars'], errors='coerce').fillna(0)
                     df['Reviews Count'] = pd.to_numeric(df['Reviews Count'], errors='coerce').fillna(0)
                     
-                    # Calculate comprehensive KPIs
                     avg_rating = df[df['Stars'] > 0]['Stars'].mean()
                     most_visible = df.loc[df['Reviews Count'].idxmax()]
                     
@@ -506,11 +476,9 @@ if submit_button:
             st.error(f"❌ An error occurred: {str(e)}")
             st.info("💡 This might be due to API limits or connectivity issues. Please try again in a few minutes.")
 
-# --- Display Map First ---
 if st.session_state.map_data:
     st.markdown("### 🗺️ Market Intelligence Map")
     
-    # Map and legend in columns
     col1, col2 = st.columns([3, 1])
     
     with col1:
@@ -519,21 +487,17 @@ if st.session_state.map_data:
     with col2:
         render_map_legend()
     
-    # Geographic Analysis
     if st.session_state.geographic_analysis:
         st.markdown(st.session_state.geographic_analysis)
     
-    # Run Deeper Analysis Button
     st.markdown("---")
     if st.button("📊 Run Deeper Analysis", use_container_width=True, type="secondary"):
         st.session_state.show_detailed_analysis = True
         st.rerun()
 
-# --- Detailed Analysis (Only shown after button click) ---
 if st.session_state.show_detailed_analysis and st.session_state.kpis and st.session_state.df is not None:
     render_kpi_dashboard(st.session_state.kpis, st.session_state.df)
 
-# --- Placeholder when no data ---
 if not st.session_state.map_data:
     st.markdown("### 🎯 Market Intelligence Preview")
     placeholder_col1, placeholder_col2, placeholder_col3 = st.columns([1, 2, 1])
